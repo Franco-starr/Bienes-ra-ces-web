@@ -13,38 +13,35 @@ class LoginController {
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $auth = new Admin($_POST);
+            try {
+                $auth = new Admin($_POST);
 
-            $errores = $auth->validar();
+                $errores = $auth->validar();
 
-            if( empty($errores) ){
-                //Verificar si el usuario existe
-                $resultado = $auth->existeUsuario();
+                if( empty($errores) ){
+                    //Verificar si el usuario existe
+                    $resultado = $auth->existeUsuario();
 
-                if(!$resultado) {
-                    //verificar si el usuario existe o no (mensaje de error)
-                    $errores = Admin::getErrores();
-                } else {
-                    //verificar el password
-                    $autenticado = $auth->comprobarPassword($resultado);
-
-
-                    
-                    if($autenticado) {
-                        //Autenticar al usuario
-                        $auth->autenticar();
-
-                    } else {
-                        //password incorrecto mensaje de errror
+                    if(!$resultado) {
+                        //El usuario no existe o hubo un error
                         $errores = Admin::getErrores();
+                    } else {
+                        //verificar el password
+                        $autenticado = $auth->comprobarPassword($resultado);
+
+                        if($autenticado) {
+                            //Autenticar al usuario
+                            $auth->autenticar();
+                        } else {
+                            //password incorrecto
+                            $errores = Admin::getErrores();
+                        }
                     }
-                    
-
                 }
-
-                
+            } catch (\Throwable $e) {
+                error_log('Error de autenticación: ' . $e->getMessage());
+                $errores[] = 'No se pudo iniciar sesión';
             }
-
         }
 
 
@@ -54,14 +51,10 @@ class LoginController {
     }
 
     public static function logout( Router $router ) {
-        session_start();
+        cerrarSesion();
 
-        $_SESSION = [];
-        session_destroy();
-        
         header('Location: /');
         exit;
-
     }
 
 

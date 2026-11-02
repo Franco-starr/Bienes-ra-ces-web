@@ -3,7 +3,7 @@
         <div class="contenido-nosotros">
             <div class="imagen">
                 <picture>
-                    <source srcset="/build/img/nosotros.webp" type="imagen/webp">
+                    <source srcset="/build/img/nosotros.webp" type="image/webp">
                      <source srcset="/build/img/nosotros.jpg" type="imagen/jpg">
                      <img loading="lazy" src="/build/img/nosotros.jpg" alt="sobre nosotros">
                 </picture>

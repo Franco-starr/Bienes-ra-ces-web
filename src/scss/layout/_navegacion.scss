@@ -50,7 +50,8 @@
         visibility: visible;
     }
 
-    a {
+    a,
+    .boton-logout {
         color: $blanco;
         text-decoration: none;
         font-size: 2.2rem;
@@ -64,6 +65,22 @@
                 margin-right: 0;
             }
         }
+    }
+
+    .boton-logout {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        font-family: inherit;
+        padding: 0;
+
+        &:hover {
+            color: $amarillo;
+        }
+    }
+
+    .form-logout {
+        margin: 0;
     }
 }
 /*Menu de hamburguesa*/

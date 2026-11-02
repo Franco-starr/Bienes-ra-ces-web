@@ -3,7 +3,7 @@
 
         
         <picture>
-            <source srcset="/build/img/destacada2.webp" type="imagen/webp">
+            <source srcset="/build/img/destacada2.webp" type="image/webp">
              <source srcset="/build/img/destacada2.jpg" type="imagen/jpg">
              <img loading="lazy" src="/build/img/destacada2.jpg" alt="casa en venta">
         </picture>

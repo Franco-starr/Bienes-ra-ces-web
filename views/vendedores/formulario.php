@@ -8,6 +8,6 @@
     <input type="text" id="apellido" name="vendedor[apellido]" placeholder="Apellido Vendedor" value="<?php echo s($vendedor->apellido); ?>">
 
     <label for="telefono">Telefono</label>
-    <input type="text" id="telefono" name="vendedor[telefono]" placeholder="Telefono Vendedor (10 digitos max)" value="<?php echo s($vendedor->telefono); ?>">
+    <input type="text" id="telefono" name="vendedor[telefono]" placeholder="Telefono Vendedor (8 a 10 digitos)" value="<?php echo s($vendedor->telefono); ?>">
 
 </fieldset>

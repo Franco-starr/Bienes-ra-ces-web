@@ -3,7 +3,8 @@
 
         <?php 
             if($mensaje) {
-                echo "<p data-cy='alerta-envio' class='alerta exito'>" . $mensaje . "</p>";
+                $tipoMensaje = $tipoMensaje ?? 'exito';
+                echo "<p data-cy='alerta-envio' class='alerta " . s($tipoMensaje) . "'>" . s($mensaje) . "</p>";
             } 
         ?>
         <picture>
@@ -15,6 +16,7 @@
         <h2 data-cy="heading-formulario">Llene el formulario de contacto</h2>
 
         <form data-cy="formulario-contacto" class="formulario" action="/contacto" method="POST">
+            <?php echo csrfField(); ?>
             <fieldset>
                 <legend>Informacion Personal</legend>
 

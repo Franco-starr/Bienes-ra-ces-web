@@ -4,11 +4,12 @@
         <h1 data-cy="heading-login">Iniciar sesion</h1>
 
         <?php foreach($errores as $error): ?>
-        <div data-cy="alerta-login" class="alerta error"><?php echo $error ;?></div>
+        <div data-cy="alerta-login" class="alerta error"><?php echo s($error) ;?></div>
         <?php endforeach; ?>
 
 
         <form data-cy="formulario-login" method="POST" class="formulario" action="/login">
+            <?php echo csrfField(); ?>
             <fieldset>
                 <legend>Email y password</legend>
  

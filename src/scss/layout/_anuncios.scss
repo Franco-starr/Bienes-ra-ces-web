@@ -35,27 +35,49 @@
         font-size: 3rem;
     }
 
+.vendedor {
+    color: $grisOscuro;
+    font-size: 1.6rem;
+    font-weight: $regular;
+}
+
 .iconos-caracteristicas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
     max-width: 40rem;
-    display: flex;
     list-style: none;
+    margin: 2rem 0 0;
     padding: 0;
-    flex-wrap: wrap;
 
     li {
-        flex: 1;
         display: flex;
+        align-items: center;
+        gap: .5rem;
+        min-width: 0;
 
         img {
-            flex: 0 0 5rem;
-            margin-right: 1rem;
-            margin-bottom: 1.5rem;
+            flex: 0 0 4rem;
+            width: 4rem;
+            height: 4rem;
+            margin: 0;
+            object-fit: contain;
         }
+
         p {
             font-weight: $black;
-            padding: 1rem;
-            margin-right: 1.5rem;
+            font-size: 1.8rem;
+            line-height: 1;
+            margin: 0;
+            padding: 0;
         }
     }
+}
+
+.vendedor-propiedad {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $gris;
+    font-size: 1.8rem;
 }
 

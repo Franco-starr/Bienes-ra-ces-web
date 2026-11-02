@@ -14,9 +14,9 @@
     value="<?php echo s($propiedad->precio); ?>">
 
     <label for="Imagen">Imagen</label>
-    <input type="file" id="imagen" accept="image/jpeg, image/png" name="propiedad[imagen]">
+    <input type="file" id="imagen" accept="image/jpeg, image/png, image/webp" name="propiedad[imagen]">
     <?php if($propiedad->imagen): ?>
-        <img src="/imagenes/<?php echo $propiedad->imagen; ?>" class="imagen-small">
+        <img src="/imagenes/<?php echo s($propiedad->imagen); ?>" class="imagen-small" alt="<?php echo s($propiedad->titulo); ?>">
     <?php endif; ?>
             
                 <label for="descripcion">Descripcion</label>
@@ -44,7 +44,7 @@
                 <select name="propiedad[vendedorId]" id="vendedor">
                     <option value="">--- Seleccione ---</option>
                     <?php foreach($vendedores as $vendedor): ?>
-                        <option <?php echo s($propiedad->vendedorId) === $vendedor->id ? 'selected' : ''; ?> value="<?php echo s($vendedor->id); ?>"> <?php echo s($vendedor->nombre) ." ". s($vendedor->apellido); ?> </option>
+                        <option <?php echo (string) $propiedad->vendedorId === (string) $vendedor->id ? 'selected' : ''; ?> value="<?php echo s($vendedor->id); ?>"> <?php echo s($vendedor->nombre) ." ". s($vendedor->apellido); ?> </option>
                     <?php endforeach; ?>
                 </select>
             </fieldset>

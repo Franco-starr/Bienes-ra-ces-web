@@ -4,7 +4,6 @@ namespace Controllers;
 use MVC\Router;
 use Model\Propiedad;
 use Model\Vendedor;
-use Intervention\Image\ImageManagerStatic as Image;
 
 class PropiedadController {
 
@@ -14,7 +13,7 @@ class PropiedadController {
         $vendedores = Vendedor::all();
 
         // Muestra mensaje condicional
-        $resultado = $_GET['resultado'] ?? null; 
+        $resultado = $_GET['resultado'] ?? null;
 
         $router->render('propiedades/admin', [
             'propiedades' => $propiedades,
@@ -26,54 +25,47 @@ class PropiedadController {
     public static function crear(Router $router){
         $propiedad = new Propiedad();
         $vendedores = Vendedor::all();
-        //arreglo con mensajes de errores
-    $errores = Propiedad::getErrores();
+        $errores = [];
+        $nuevaImagen = null;
 
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
 
-            $propiedad = new Propiedad($_POST['propiedad']);
-        
+            $datos = is_array($_POST['propiedad'] ?? null) ? $_POST['propiedad'] : [];
+            $propiedad = new Propiedad($datos);
+
             /** Subida de archivos **/
-            //Solo procesar imagen si se subió archivo
-            if(isset($_FILES['propiedad']['error']['imagen']) && $_FILES['propiedad']['error']['imagen'] === 0) {
-                //crear una carpeta
-                $carpetaImagenes = __DIR__ . '/../../../imagenes/';
-                if( !is_dir($carpetaImagenes) ) {
-                    mkdir($carpetaImagenes);
+            if(self::hayImagen()) {
+                try {
+                    $nuevaImagen = subirImagen($_FILES['propiedad']);
+                    $propiedad->imagen = $nuevaImagen;
+                } catch (\Throwable $e) {
+                    $errores[] = $e->getMessage();
                 }
-
-                //generar un nombre unico
-                $nombreImagen = md5( uniqid( rand(), true ) ) . ".jpg";
-                
-                //setear la imagen
-                $propiedad->setImagen($nombreImagen);
-
-                //Realiza un resize a la imagen con intervention
-                $image = Image::make($_FILES['propiedad']['tmp_name']['imagen'])->fit(800, 600);
             }
 
-            $errores = $propiedad->validar();
-        
+            $errores = array_merge($errores, $propiedad->validar());
+
             //revisar que el arreglo de errores este vacio
             if(empty($errores)){
-                if(isset($image)) {
-                    //crear la carpeta subir imagenes
-                    if(!is_dir(CARPETA_IMAGENES)) {
-                        mkdir(CARPETA_IMAGENES);
+                try {
+                    if($propiedad->guardar()) {
+                        header('Location: /admin?resultado=1');
+                        exit;
                     }
-                    $image->save(CARPETA_IMAGENES . $nombreImagen);
-                }
 
-                //guarda en la base de datos
-                $resultado = $propiedad->guardar();
-
-                if($resultado) {
-                    header('Location: /admin?resultado=1');
-                    exit;
+                    $errores[] = 'No se pudo guardar la propiedad.';
+                } catch (\Throwable $e) {
+                    error_log('Error al crear propiedad: ' . $e->getMessage());
+                    $errores[] = 'No se pudo guardar la propiedad.';
                 }
             }
-        
-    }
+
+            if(!empty($errores) && $nuevaImagen) {
+                borrarImagen($nuevaImagen);
+                $propiedad->imagen = '';
+            }
+        }
+
         $router->render('propiedades/crear', [
             'propiedad' => $propiedad,
             'vendedores' => $vendedores,
@@ -86,36 +78,58 @@ class PropiedadController {
         $id = validarRedireccionar('/admin');
 
         $propiedad = Propiedad::find($id);
-        $errores = Propiedad::getErrores();
+
+        if(!$propiedad) {
+            header('Location: /admin');
+            exit;
+        }
+
+        $errores = [];
         $vendedores = Vendedor::all();
+        $nuevaImagen = null;
+        $imagenAnterior = $propiedad->imagen;
 
         //Ejecutar el codigo despues de que el usuario envia el formulario
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
-            
+
             //asignar los atributos
-            $args = $_POST['propiedad'];
-            $propiedad->sincronizar($args);
+            $datos = is_array($_POST['propiedad'] ?? null) ? $_POST['propiedad'] : [];
+            $propiedad->sincronizar($datos);
 
-            // Solo procesar imagen si se subió archivo
-            if(isset($_FILES['propiedad']['error']['imagen']) && $_FILES['propiedad']['error']['imagen'] === 0) {
-                //generar un nombre unico
-                $nombreImagen = md5( uniqid( rand(), true ) ) . ".jpg";
-                
-                //setear la imagen
-                $propiedad->setImagen($nombreImagen);
-
-                //Realiza un resize a la imagen con intervention
-                $image = Image::make($_FILES['propiedad']['tmp_name']['imagen'])->fit(800, 600);
-                $image->save(CARPETA_IMAGENES . $nombreImagen);        
+            if(self::hayImagen()) {
+                try {
+                    $nuevaImagen = subirImagen($_FILES['propiedad']);
+                    $propiedad->imagen = $nuevaImagen;
+                } catch (\Throwable $e) {
+                    $errores[] = $e->getMessage();
+                }
             }
-            
-            $errores = $propiedad->validar();
+
+            $errores = array_merge($errores, $propiedad->validar());
 
             //revisar que el arreglo de errores este vacio
             if(empty($errores)){
-                $resultado = $propiedad->guardar();  
+                try {
+                    if($propiedad->guardar()) {
+                        if($nuevaImagen && $imagenAnterior !== $nuevaImagen) {
+                            borrarImagen($imagenAnterior);
+                        }
+
+                        header('Location: /admin?resultado=2');
+                        exit;
+                    }
+
+                    $errores[] = 'No se pudo actualizar la propiedad.';
+                } catch (\Throwable $e) {
+                    error_log('Error al actualizar propiedad: ' . $e->getMessage());
+                    $errores[] = 'No se pudo actualizar la propiedad.';
+                }
             }
-            
+
+            if(!empty($errores) && $nuevaImagen) {
+                borrarImagen($nuevaImagen);
+                $propiedad->imagen = $imagenAnterior;
+            }
         }
 
         $router->render('propiedades/actualizar', [
@@ -127,18 +141,35 @@ class PropiedadController {
 
     public static function eliminar() {
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id = $_POST['id'];
-            $tipo = $_POST['tipo'];
+            $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+            $tipo = $_POST['tipo'] ?? '';
 
-            if(validarTipoContenido($tipo)) {
-                $propiedad = Propiedad::find($id);
-                $resultado = $propiedad->eliminar();
-                if($resultado) {
-                    header('Location: /admin?resultado=3');
-                    exit;
+            if($id && $tipo === 'propiedad') {
+                try {
+                    $propiedad = Propiedad::find($id);
+
+                    if($propiedad && $propiedad->eliminar()) {
+                        header('Location: /admin?resultado=3');
+                        exit;
+                    }
+                } catch (\Throwable $e) {
+                    error_log('Error al eliminar propiedad: ' . $e->getMessage());
                 }
             }
+
+            header('Location: /admin?resultado=5');
+            exit;
         }
+    }
+
+    private static function hayImagen(): bool {
+        $archivo = $_FILES['propiedad'] ?? null;
+
+        if (!is_array($archivo) || !isset($archivo['error']['imagen'])) {
+            return false;
+        }
+
+        return (int) $archivo['error']['imagen'] !== UPLOAD_ERR_NO_FILE;
     }
 
 }

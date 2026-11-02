@@ -41,7 +41,7 @@ $router->post('/contacto', [PaginasController::class, 'contacto']);
 //Login y Autenticacion
 $router->get('/login', [LoginController::class, 'login']);
 $router->post('/login', [LoginController::class, 'login']);
-$router->get('/logout', [LoginController::class, 'logout']);
+$router->post('/logout', [LoginController::class, 'logout']);
 
 $router->comprobarRutas();
 

@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "gulp",
     "build": "gulp",
-    "serve": "php -S localhost:8000 -t public server.php"
+    "serve": "php -S localhost:8000 -t public server.php",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open"
   },
   "author": "",
   "license": "ISC",

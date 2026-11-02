@@ -17,48 +17,62 @@ class Router {
 
 
     public function comprobarRutas() {
-        session_start();
-        $auth = $_SESSION['login'] ?? null;
+        $auth = $_SESSION['login'] ?? false;
 
         // Arreglo de rutas protegidas
         $rutas_protegidas = [
-            '/admin', 
-            'propiedades/crear', 
-            '/propiedades/actualizar', 
-            '/propiedades/eliminar', 
-            '/vendedores/actualizar', 
+            '/admin',
+            '/propiedades/crear',
+            '/propiedades/actualizar',
+            '/propiedades/eliminar',
             '/vendedores/crear',
-            '/vendedores/eliminar'
-            ];
+            '/vendedores/actualizar',
+            '/vendedores/eliminar',
+        ];
 
+        $urlActual = rtrim(strtok($_SERVER['REQUEST_URI'], '?') ?: '/', '/');
+        if ($urlActual === '') {
+            $urlActual = '/';
+        }
 
-
-        $urlActual = strtok($_SERVER['REQUEST_URI'], '?') ?: '/';
         $metodo = $_SERVER['REQUEST_METHOD'];
-        //debuguear($urlActual);
 
         //Proteger las rutas
-        if( in_array($urlActual, $rutas_protegidas) && !$auth) {
-            header('Location: /');
+        if (in_array($urlActual, $rutas_protegidas, true) && !$auth) {
+            header('Location: /login');
             exit;
         }
 
-        if($metodo === 'GET') {
-          $fn = $this->rutasGET[$urlActual] ?? null;
-        } else {
+        //Todos los POST requieren un token CSRF válido
+        if ($metodo === 'POST' && !verificarCsrf()) {
+            http_response_code(419);
+            exit('Solicitud inválida. Volvé a intentarlo.');
+        }
+
+        if ($metodo === 'GET') {
+            $fn = $this->rutasGET[$urlActual] ?? null;
+        } elseif ($metodo === 'POST') {
             $fn = $this->rutasPOST[$urlActual] ?? null;
-        }
-
-        if($fn) {
-            //La URL eexiste y hay una funcion asociada
-            call_user_func($fn, $this);
         } else {
-            echo "Pagina no encontrada";
+            http_response_code(405);
+            exit('Método no permitido.');
         }
 
-        
+        if ($fn) {
+            //La URL existe y hay una funcion asociada
+            call_user_func($fn, $this);
+            return;
+        }
 
-        
+        $existeEnOtroMetodo = isset($this->rutasGET[$urlActual]) || isset($this->rutasPOST[$urlActual]);
+
+        if ($existeEnOtroMetodo) {
+            http_response_code(405);
+            exit('Método no permitido.');
+        }
+
+        http_response_code(404);
+        $this->render('paginas/404');
     }
 
     //Muestra una vista

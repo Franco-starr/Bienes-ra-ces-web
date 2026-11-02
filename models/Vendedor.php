@@ -2,9 +2,9 @@
 
 namespace Model;
 
-class vendedor extends ActiveRecord {
-    PROTECTED STATIC $columasDB = ['id', 'nombre', 'apellido', 'telefono'];
-    PROTECTED STATIC $tabla = 'vendedores';
+class Vendedor extends ActiveRecord {
+    protected static $columnasDB = ['id', 'nombre', 'apellido', 'telefono'];
+    protected static $tabla = 'vendedores';
 
     public $id;
     public $nombre;
@@ -13,13 +13,15 @@ class vendedor extends ActiveRecord {
 
     public function __construct($args = [])
     {
-        $this->id = $args['id'] ?? '';
-        $this->nombre = $args['nombre'] ?? '';
-        $this->apellido = $args['apellido'] ?? '';
-        $this->telefono = $args['telefono'] ?? '';
+        $this->id = '';
+        $this->nombre = self::valorEscalar($args['nombre'] ?? '');
+        $this->apellido = self::valorEscalar($args['apellido'] ?? '');
+        $this->telefono = self::valorEscalar($args['telefono'] ?? '');
     }
-     
+
     public function validar() {
+        static::$errores = [];
+
         if(!$this->nombre){
             self::$errores[] = "Debes añadir un nombre";
         }
@@ -30,7 +32,7 @@ class vendedor extends ActiveRecord {
             self::$errores[] = "Debes añadir un telefono";
         }
 
-        if(!preg_match('/[0-9]{10}/', $this->telefono)) {
+        if($this->telefono && !preg_match('/^[0-9]{8,10}$/', $this->telefono)) {
             self::$errores[] = "Formato de telefono no valido";
         }
 

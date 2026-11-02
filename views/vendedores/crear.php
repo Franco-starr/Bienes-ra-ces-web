@@ -5,11 +5,12 @@
 
         <?php foreach($errores as $error):?>
             <div class="alerta error">
-                <?php echo $error; ?>
+                <?php echo s($error); ?>
             </div>
         <?php endforeach; ?>
         
-        <form class="formulario" method="POST" enctype="multipart/form-data"">
+        <form class="formulario" method="POST">
+            <?php echo csrfField(); ?>
             <?php
             include __DIR__ . '/formulario.php'; 
             ?>

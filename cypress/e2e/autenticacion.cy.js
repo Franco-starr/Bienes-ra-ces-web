@@ -36,7 +36,7 @@ describe('Probar la autenticacion', () => {
         cy.get('[data-cy="alerta-login"]')
             .should('exist')
             .should('have.class', 'error')
-            .should('contain.text', 'El usuario no existe');
+            .should('contain.text', 'Credenciales incorrectas');
     });
 
      it('Muestra un error cuando el password es incorrecto', () => {
@@ -44,7 +44,7 @@ describe('Probar la autenticacion', () => {
 
         // Debe ser un usuario real de tu BD
         cy.get('[data-cy="input-email"]')
-            .type('admin@admin.com');
+            .type('correo@gmail.com');
 
         cy.get('[data-cy="input-password"]')
             .type('passwordIncorrecto');
@@ -54,7 +54,7 @@ describe('Probar la autenticacion', () => {
         cy.get('[data-cy="alerta-login"]')
             .should('exist')
             .should('have.class', 'error')
-            .should('contain.text', 'El usuario no existe');
+            .should('contain.text', 'Credenciales incorrectas');
     });
 
     it('Inicia sesion correctamente', () => {
